@@ -45,6 +45,9 @@
   window.toast = message => { const el = $("#toast"); if (!el) return; el.textContent = message; el.classList.add("on"); setTimeout(() => el.classList.remove("on"), 2200); };
   window.hn = id => (window.Data.H || []).find(h => h.id == id);
   window.currentLang = "en";
+  window.userKey = key => { const user=window.Auth?.current(); return user ? `${key}_${user.phone}` : key; };
+  window.userStore = { get(key,fallback){return store.get(userKey(key),fallback);}, set(key,value){store.set(userKey(key),value);} };
+  window.renderAuthNav = () => { const area=$("#authArea"); if(!area)return; const user=window.Auth?.current(); area.innerHTML=user?`<span class="nav-user">Hi, ${esc(user.name.split(" ")[0])}</span><button class="btn s sm" id="logoutBtn" type="button">Log out</button>`:`<a class="btn s sm" href="${location.pathname.includes('/pages/')?'':'pages/'}login.html?next=${encodeURIComponent(location.pathname+location.search)}">Log in</a><a class="btn p sm" href="${location.pathname.includes('/pages/')?'':'pages/'}signup.html">Sign up</a>`; const out=$("#logoutBtn");if(out)out.addEventListener('click',()=>{Auth.logout();toast('You have been logged out');renderAuthNav();}); };
 
   const translations = {hi:{tag:"आपका स्वास्थ्य साथी",h1a:"भोपाल के लिए स्वास्थ्य सेवा, अब आसान।",lead:"ShreeCare सही अस्पताल खोजने, इलाज का अनुमानित खर्च समझने, विकल्प तुलना करने और देखभाल की योजना बनाने में मदद करता है।",c1:"स्वास्थ्य सेवाएँ देखें",c2:"नज़दीकी अस्पताल खोजें",n1:"खोजें",n2:"खर्च",n3:"तुलना",n4:"प्लानर",d1:"सही अस्पताल, आपके पास।",d3:"जाने से पहले संभावित खर्च जानें।",d5:"आमने-सामने तुलना।",d6:"अपॉइंटमेंट, योजना और बजट एक जगह।"}};
   const originalText = new WeakMap();
@@ -58,14 +61,7 @@
   }
   const langButton = $("#lang");
   if (langButton) langButton.addEventListener("click", () => { currentLang = currentLang === "en" ? "hi" : "en"; applyLanguage(); });
-  const themeButton = $("#theme");
-  if (themeButton) themeButton.addEventListener("click", () => {
-    const root=document.documentElement;
-    const dark=root.dataset.theme === "dark" || (!root.dataset.theme && matchMedia("(prefers-color-scheme: dark)").matches);
-    root.dataset.theme = dark ? "light" : "dark";
-    store.set("sc_theme", root.dataset.theme);
-  });
-  const savedTheme=store.get("sc_theme", ""); if(savedTheme) document.documentElement.dataset.theme=savedTheme;
+  // ShreeCare is intentionally light-mode only.
   const burger=$("#burger"), links=$("#links");
   if(burger && links) burger.addEventListener("click",()=>{const open=links.classList.toggle("open");burger.setAttribute("aria-expanded",String(open));});
   if(links) links.addEventListener("click",e=>{if(e.target.closest("a")) links.classList.remove("open");});
@@ -106,5 +102,5 @@
     if(reduce)draw();else loop();
   }
   window.hero3d=hero3d;
-  document.addEventListener("DOMContentLoaded",()=>{if($("#three"))hero3d();applyLanguage();});
+  document.addEventListener("DOMContentLoaded",()=>{if($("#three"))hero3d();applyLanguage();window.renderAuthNav?.();if(window.Auth?.consumeWelcome())window.toast(`Welcome to ShreeCare, ${window.Auth.current()?.name.split(" ")[0]||""}!`);});
 })();

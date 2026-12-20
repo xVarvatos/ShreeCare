@@ -19,6 +19,6 @@
     return {treatment,hospital,low,high};
   }
   $("#tr").addEventListener("change",estimate);$("#eh").addEventListener("change",estimate);
-  $("#savePlan").addEventListener("click",()=>{const result=estimate();if(!result)return;const plans=store.get("sc_plans",[]);plans.push({k:String(Date.now()),t:result.treatment.n,h:result.hospital.n,hi:result.high,hospitalId:result.hospital.id,treatmentId:result.treatment.id});store.set("sc_plans",plans);toast("Plan saved to planner");});
+  $("#savePlan").addEventListener("click",()=>{if(!Auth.current()){location.href=`login.html?next=${encodeURIComponent(location.pathname+location.search)}`;return;}const result=estimate();if(!result)return;const plans=userStore.get("sc_plans",[]);plans.push({k:String(Date.now()),t:result.treatment.n,h:result.hospital.n,hi:result.high,hospitalId:result.hospital.id,treatmentId:result.treatment.id});userStore.set("sc_plans",plans);toast("Plan saved to planner");});
   (async()=>{const [h,t]=await Promise.all([Data.api("/hospitals",Data.H),Data.api("/treatments",Data.T)]);H=Array.isArray(h)?h:Data.H;T=Array.isArray(t)?t:Data.T;Data.H=H;Data.T=T;populate();estimate();})();
 })();
