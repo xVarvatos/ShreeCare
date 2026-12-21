@@ -1,0 +1,38 @@
+
+# Python virtual environments
+venv/
+.venv/
+env/
+ENV/
+
+# Python cache files
+__pycache__/
+*.py[cod]
+
+# Environment variables and secrets
+.env
+.env.*
+!.env.example
+
+# IDE and operating system files
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+
+# Database backups and local database files
+*.sql
+*.sqlite3
+*.db
+
+# Archives
+*.zip
+*.rar
+
+# Build and dependency folders
+node_modules/
+dist/
+build/

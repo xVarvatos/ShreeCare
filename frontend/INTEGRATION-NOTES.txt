@@ -1,0 +1,31 @@
+SHREECARE FRONTEND INTEGRATION NOTES
+
+Backend base URL
+- Default: http://127.0.0.1:8000
+- Optional override: set window.SHREECARE_API_BASE before loading js/main.js.
+
+Connected API routes
+- GET /facilities/?facility_type=Hospital&skip=0&limit=100
+- GET /services/?skip=0&limit=100 (service catalogue helper retained)
+- GET /treatments/?skip=0&limit=100
+- GET /costs/?skip=0&limit=100
+- GET /doctors/?skip=0&limit=100 (shared API helper available; no dedicated doctor UI yet)
+
+Current page behavior
+- Discover/hospitals: loads hospital facility records from FastAPI.
+- Planner: hospital dropdown uses live facility records. Appointments, saved items, budgets and plans remain localStorage-only.
+- Comparison: uses live facilities and the treatment catalogue. Treatment prices are not shown until a treatment_costs API is connected.
+- Estimator: uses live facilities and the treatment catalogue. It does not substitute service_id-based facility costs for treatment prices; the save-estimate button stays disabled until treatment cost data is available.
+- Assistant: local navigation/safety guidance. The current backend does not expose a chat endpoint, so no /chat request is made.
+- Login/signup: local demo authentication only. The current backend does not expose authentication endpoints; do not use real passwords.
+- Map: only displays a hospital pin when valid coordinates are present. Existing locality markers are approximate area centres.
+
+Important data status from the current project context
+- services and facility_costs tables were empty at the last database check. The treatments table has since been populated; the frontend loads active treatments from /treatments/.
+- Hospital coordinates were not populated at the last database check.
+- Therefore the comparison and estimator may correctly show that data is unavailable until those tables are populated.
+
+Run locally
+1. Start FastAPI on http://127.0.0.1:8000.
+2. Open frontend through VS Code Live Server on http://127.0.0.1:5500.
+3. Open index.html and navigate through the pages.
