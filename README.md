@@ -1,43 +1,130 @@
 # ShreeCare — Your Healthcare Companion
 
-An AI-powered healthcare navigation and cost-estimation platform designed for **Bhopal, Madhya Pradesh**. ShreeCare brings hospital discovery, indicative treatment cost estimates, side-by-side comparison, personal care planning, and a bilingual (English/Hindi) navigation assistant into one cohesive web application.
+**ShreeCare** is a healthcare navigation and cost-transparency web platform designed for **Bhopal, Madhya Pradesh**. It brings hospital discovery, treatment-cost exploration, hospital comparison, personal care planning, and bilingual healthcare navigation into one place.
 
-> **Disclaimer:** Hospital profiles, ratings, facilities, and treatment costs in this frontend prototype are **sample/demo data** for demonstration only. ShreeCare does not provide medical advice or diagnoses. **In a medical emergency, call 112 or 108 immediately.**
-
----
-
-## Features
-
-- **Homepage (`index.html`)** — Interactive Three.js hero visual, *Why ShreeCare* overview, and a responsive feature grid (3 columns on desktop, 2 on tablet, 1 on mobile) including two planned *Coming soon* cards (*Doctor availability* and *Insurance & scheme checker*).
-- **Hospital Discovery (`pages/hospitals.html`)** — Search by hospital name, locality, or specialty; filter by specialty and locality chips; save hospitals to your profile; and explore an interactive Leaflet map with 6 approximate Bhopal locality markers (*Shyamla Hills, Kolar Road, New Market, Arera Colony, BHEL, Hoshangabad Road*).
-- **Indicative Cost Estimator (`pages/estimator.html`)** — Select a treatment and hospital to view an indicative cost range with an animated 4-part breakdown (Consultation, Diagnostics, Procedure / stay, Medicines). Supports `?hospital=ID` and `?treatment=ID` URL parameters and saving plans to the Planner.
-- **Hospital Comparison (`pages/comparison.html`)** — Compare up to three hospitals side by side for a chosen treatment across indicative cost, rating, beds, facilities, and insurance notes, with a *Lowest est.* indicator.
-- **Healthcare Planner (`pages/planner.html`)** — Protected page for logged-in users to manage appointments, upcoming reminders, saved hospitals, saved cost plans, and a monthly healthcare budget progress bar. Supports `?hospital=ID` preselection.
-- **AI Healthcare Navigation Assistant (`pages/assistant.html` + floating widget on all pages)** — Bilingual (English/Hindi) hybrid assistant that handles:
-  - Instant local **112 / 108** emergency guardrails.
-  - Symptom-to-specialty guidance **without providing a definitive diagnosis**.
-  - Clickable navigation links to ShreeCare pages and quick-reply chips.
-  - Live AI responses via FastAPI `POST /api/chat` with automatic offline fallback.
-- **Demo Authentication (`pages/login.html`, `pages/signup.html`)** — 10-digit Indian mobile number validation, password confirmation, show/hide password toggle, salted SHA-256 hashing, session persistence, protected-page redirects (`next=` return URL), and per-user data separation.
-  - *Demo login only. Do not use real passwords.*
+🌐 **Live application:** https://shreecare.vercel.app  
+📦 **Source code:** https://github.com/xVarvatos/ShreeCare
 
 ---
 
-## Tech Stack & Where Each Technology Is Used
+## Overview
 
-| Layer | Technology | Where & Why It Is Used |
-| :--- | :--- | :--- |
-| **Structure** | HTML5 | Multi-page layout (`index.html` and `pages/*.html`) with semantic tags and accessibility attributes (`aria-label`, `role`, `aria-live`). |
-| **Styling** | CSS3 | Single shared stylesheet (`css/style.css`) implementing a light-mode-only glassmorphism design (`#183B56` navy, `#20A99A` teal, `#EAF3FA` soft blue, white), responsive grid/flex layouts, animations, and `prefers-reduced-motion` support. |
-| **Fonts** | Google Fonts (`Fraunces`, `Plus Jakarta Sans`) | Display headings (`Fraunces`) and clean body/UI text (`Plus Jakarta Sans`). |
-| **Frontend Logic** | Vanilla JavaScript (ES6+) | Zero-framework, zero-build-step scripts in `frontend/js/` — one file per feature, sharing helpers through `main.js`. |
-| **3D Hero Visual** | Three.js `r128` (`0.128.0`, CDN) | Floating healthcare-themed WebGL visual strictly on the homepage hero (`hero3d()` in `main.js`), with reduced-motion handling. |
-| **Interactive Maps** | Leaflet.js `1.9.4` (CDN) + OpenStreetMap | Renders the Bhopal locality map in `js/map.js` with OpenStreetMap attribution and `Map_.renderHospitals(records)` for future API-supplied coordinates. |
-| **Client-Side Auth & Storage** | `localStorage` + Web Crypto API (`crypto.subtle`) | Stores demo users (`sc_users`) with random 16-byte salted SHA-256 hashes (plus a pure-JS SHA-256 fallback for `file://` previews), active session (`sc_sess`), and per-user planner data (`sc_ap`, `sc_saved`, `sc_plans`, `sc_bud`). |
-| **API Communication** | `fetch()` + `AbortController` | `Data.api()` in `js/main.js` calls `/api/*` with a 2.5-second timeout and automatically falls back to local demo data when the backend is offline. |
-| **Backend (Integration)** | Python FastAPI + Pydantic + `StaticFiles` | Serves `/api/hospitals`, `/api/treatments`, and `/api/chat`, and can mount `frontend/` as static files. |
-| **AI Assistant (Optional)** | `google-genai` (`gemini-2.5-flash`) | Server-side LLM hook in `backend/chat_router.py` (reads `GEMINI_API_KEY` from `.env` so API keys are never exposed in frontend code). |
-| **Database (Planned)** | MySQL | Managed on the backend to replace demo hospital, treatment, and user records with live data. |
+Finding healthcare information can involve searching multiple sources to understand available hospitals, services, and likely expenses. ShreeCare aims to make this process easier through a single, accessible interface.
+
+The current prototype brings together the following capabilities:
+
+- Discover hospitals and explore Bhopal localities.
+- Browse available treatment and service information.
+- Explore indicative treatment costs and cost breakdowns.
+- Compare hospitals across available information.
+- Organise appointments, reminders, saved hospitals, and care plans.
+- Navigate the platform in English or Hindi.
+- Access a healthcare navigation assistant with emergency guidance and specialty-navigation suggestions.
+
+> **Healthcare disclaimer:** ShreeCare is an information and navigation platform, not a substitute for professional medical advice, diagnosis, or treatment. The assistant does not diagnose medical conditions. In an emergency, call **112** or **108**.
+
+---
+
+## Current Prototype Features
+
+### 1. Homepage
+- Healthcare-focused landing page introducing the platform.
+- Interactive Three.js visualisation.
+- Feature overview and navigation to the main modules.
+- Responsive layout for desktop and mobile screens.
+
+### 2. Hospital Discovery
+- Search hospitals by name, locality, or specialty.
+- Filter hospital listings using locality and specialty options.
+- Explore Bhopal localities through an interactive map.
+- Save hospitals for later reference.
+- Leaflet map supports rendering hospital markers when geographic coordinates are available.
+
+### 3. Treatment Cost Estimator
+- Select a treatment and explore its available cost information.
+- View cost ranges and available cost components.
+- Navigate to the estimator with selected hospital or treatment context.
+
+### 4. Hospital Comparison
+- Compare up to three hospitals side by side.
+- Review available cost, rating, bed, facility, and insurance information.
+- Identify the lowest available estimated cost for the selected comparison.
+
+### 5. Healthcare Planner
+- Organise appointments and reminders.
+- Keep saved hospitals and cost plans together.
+- Track a personal monthly healthcare budget.
+- Access the planner through the account interface.
+
+### 6. Bilingual Healthcare Navigation Assistant
+- English and Hindi interaction.
+- Helps users navigate ShreeCare features and discover relevant specialties based on symptoms.
+- Provides emergency guidance, including 112 and 108.
+- Does not provide medical diagnoses.
+
+### 7. Account Interface
+- Sign-up and login screens with Indian mobile-number validation.
+- Password confirmation and show/hide password controls.
+- Browser-based session and user-specific planner storage.
+
+### 8. Upcoming Modules
+- Doctor availability and appointment booking.
+- Insurance and government healthcare scheme checker.
+
+---
+
+## Technology Stack
+
+| Layer | Technology | Purpose |
+| --- | --- | --- |
+| Frontend structure | HTML5 | Multi-page application structure and semantic markup |
+| Styling | CSS3 | Responsive layouts, visual design, and animations |
+| Frontend logic | Vanilla JavaScript (ES6+) | UI interactions, application logic, and page functionality |
+| 3D visualisation | Three.js r128 | Interactive 3D homepage visual |
+| Interactive maps | Leaflet.js 1.9.4 + OpenStreetMap | Bhopal locality map and hospital marker rendering |
+| Backend | Python + FastAPI | REST API and backend services |
+| API communication | JavaScript Fetch API | HTTP communication between frontend and backend |
+| Database | MySQL | Structured hospital, facility, doctor, service, and treatment-cost records |
+| Browser storage | localStorage + Web Crypto API | Browser-side session and personal planner storage |
+| Version control | Git + GitHub | Source control and team collaboration |
+| Frontend hosting | Vercel | Hosting the live web application |
+
+---
+
+## Backend API
+
+The FastAPI backend is organised into route modules for the platform's healthcare data domains.
+
+Current route groups include:
+
+- Areas
+- Hospitals
+- Facilities
+- Doctors
+- Services
+- Costs
+- Availability
+- Treatments
+- Treatment costs
+- Treatment cost benchmarks
+
+General endpoints:
+
+| Method | Endpoint | Purpose |
+| --- | --- | --- |
+| GET | `/` | API welcome response |
+| GET | `/health` | Backend and database connectivity check |
+| GET | `/docs` | Interactive API documentation provided by FastAPI |
+
+The backend is configured to connect to MySQL through environment variables. The API and database are currently set up for local development; the public deployment currently serves the frontend.
+
+---
+
+## Live Application
+
+**Try ShreeCare:** https://shreecare.vercel.app
+
+The frontend is deployed on **Vercel**. The FastAPI backend and MySQL database are not yet deployed as public production services.
 
 ---
 
@@ -46,26 +133,105 @@ An AI-powered healthcare navigation and cost-estimation platform designed for **
 ```text
 ShreeCare/
 ├── README.md
-├── backend/                     # Optional FastAPI backend integration
-│   └── chat_router.py           # POST /api/chat endpoint (emergency guardrail + LLM + fallback)
+├── Backend/
+│   ├── main.py
+│   ├── database.py
+│   ├── requirements.txt
+│   └── routes/
+│       ├── areas.py
+│       ├── availability.py
+│       ├── costs.py
+│       ├── doctors.py
+│       ├── facilities.py
+│       ├── hospitals.py
+│       ├── services.py
+│       ├── treatments.py
+│       ├── treatment_costs.py
+│       └── treatmen_cost_benchmark.py
 └── frontend/
-    ├── index.html               # Homepage with Three.js hero & feature cards
+    ├── index.html
     ├── css/
-    │   └── style.css            # Shared light-mode design system
+    │   └── style.css
     ├── js/
-    │   ├── main.js              # Demo data, Data.api(), helpers, i18n, nav, Three.js hero
-    │   ├── auth.js              # Demo auth, salted SHA-256, session & protected redirects
-    │   ├── hospitals.js         # Search, specialty/locality filters, save toggle
-    │   ├── map.js               # Leaflet 1.9.4 + OSM map & Bhopal locality markers
-    │   ├── estimator.js         # Indicative cost calculator & breakdown bar
-    │   ├── comparison.js        # Up to 3-hospital side-by-side comparison
-    │   ├── planner.js           # Appointments, reminders, saved hospitals & budget bar
-    │   └── assistant.js         # Bilingual navigation & symptom-to-specialty chatbot
+    │   ├── main.js
+    │   ├── auth.js
+    │   ├── hospitals.js
+    │   ├── map.js
+    │   ├── estimator.js
+    │   ├── comparison.js
+    │   ├── planner.js
+    │   └── assistant.js
     └── pages/
-        ├── hospitals.html       # Discover hospitals + map
-        ├── estimator.html       # Cost estimator
-        ├── comparison.html      # Compare hospitals
-        ├── planner.html         # Protected healthcare planner
-        ├── assistant.html       # Assistant landing page
-        ├── login.html           # Demo login
-        └── signup.html          # Demo signup
+        ├── hospitals.html
+        ├── estimator.html
+        ├── comparison.html
+        ├── planner.html
+        ├── assistant.html
+        ├── login.html
+        └── signup.html
+```
+
+---
+
+## Running the Project Locally
+
+### Frontend
+1. Clone the repository:
+   ```bash
+   git clone https://github.com/xVarvatos/ShreeCare.git
+   cd ShreeCare
+   ```
+2. Open the `frontend/` directory with a local development server.
+3. Open the local URL provided by the server.
+
+### Backend
+1. Open a terminal in the `Backend/` directory.
+2. Create and activate a Python virtual environment.
+3. Install dependencies:
+   ```bash
+   pip install -r requirements.txt
+   ```
+4. Configure the database connection using the environment variables below.
+5. Start the API:
+   ```bash
+   uvicorn main:app --reload
+   ```
+6. Visit `http://127.0.0.1:8000/docs` to explore the API.
+
+### Backend Environment Variables
+
+Create a `.env` file in the `Backend/` directory and configure:
+
+```env
+DB_HOST=localhost
+DB_PORT=3306
+DB_USER=root
+DB_PASSWORD=your_mysql_password
+DB_NAME=shreecare_db
+```
+
+Keep database credentials private and never commit the `.env` file.
+
+---
+
+## Future Scope
+
+- Deploy the FastAPI backend and managed MySQL database.
+- Integrate verified, regularly updated hospital and treatment information.
+- Add real-time doctor availability and appointment workflows.
+- Expand map-based discovery with verified hospital coordinates and distance-based search.
+- Introduce insurance coverage and government scheme eligibility assistance.
+- Develop secure server-side authentication and patient accounts.
+- Expand the healthcare assistant with carefully scoped AI capabilities and reliable healthcare information sources.
+
+---
+
+## Team & Project
+
+**Project:** ShreeCare — Your Healthcare Companion  
+**Focus:** Healthcare navigation, hospital discovery, and cost transparency  
+**Location:** Bhopal, Madhya Pradesh, India
+
+---
+
+*Built to make healthcare easier to find, understand, compare, and plan.*
