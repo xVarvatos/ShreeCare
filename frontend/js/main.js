@@ -104,3 +104,52 @@
   window.hero3d=hero3d;
   document.addEventListener("DOMContentLoaded",()=>{if($("#three"))hero3d();applyLanguage();window.renderAuthNav?.();if(window.Auth?.consumeWelcome())window.toast(`Welcome to ShreeCare, ${window.Auth.current()?.name.split(" ")[0]||""}!`);});
 })();
+
+  // Sliding teal indicator pill inside the desktop navigation bar
+  function initSlidingNavPill() {
+    const navLinks = document.getElementById("links");
+    if (!navLinks) return;
+
+    const items = [...navLinks.querySelectorAll("a")];
+    if (!items.length) return;
+
+    const pill = document.createElement("span");
+    pill.className = "nav-indicator";
+    pill.setAttribute("aria-hidden", "true");
+    navLinks.prepend(pill);
+    navLinks.classList.add("has-indicator");
+
+    function movePillTo(el) {
+      if (!el || window.innerWidth <= 860) {
+        pill.classList.remove("visible");
+        return;
+      }
+      pill.style.width = `${el.offsetWidth}px`;
+      pill.style.height = `${el.offsetHeight}px`;
+      pill.style.transform = `translate(${el.offsetLeft}px, ${el.offsetTop}px)`;
+      pill.classList.add("visible");
+    }
+
+    function resetToActive() {
+      const active = navLinks.querySelector("a.on");
+      if (active) {
+        movePillTo(active);
+      } else {
+        pill.classList.remove("visible");
+      }
+    }
+
+    items.forEach(link => {
+      link.addEventListener("mouseenter", () => movePillTo(link));
+      link.addEventListener("focus", () => movePillTo(link));
+    });
+
+    navLinks.addEventListener("mouseleave", resetToActive);
+    window.addEventListener("resize", resetToActive);
+
+    // Position on the active page link after fonts settle
+    requestAnimationFrame(resetToActive);
+    setTimeout(resetToActive, 200);
+  }
+
+  document.addEventListener("DOMContentLoaded", initSlidingNavPill);
